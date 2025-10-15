@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz da Coordenação: Teste seus conhecimentos sobre orações coordenadas</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f9fafb;
+    color: #333;
+    margin: 40px;
+  }
+  h1 {
+    text-align: center;
+    color: #0056b3;
+  }
+  .question {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    margin-bottom: 25px;
+    padding: 20px;
+    /* Necessário para o efeito shake */
+    position: relative;
+  }
+  .option {
+    display: block;
+    padding: 8px;
+    margin: 5px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .option:hover {
+    background-color: #f0f0f0;
+  }
+  .correct {
+    background-color: #c8f7c5;
+    border-color: #28a745;
+    color: #155724;
+  }
+  .incorrect {
+    background-color: #f8d7da;
+    border-color: #dc3545;
+    color: #721c24;
+  }
+  .explanation {
+    margin-top: 10px;
+    font-style: italic;
+    color: #555;
+    display: none;
+  }
+  #restart, #score, #showAnswers {
+    display: block;
+    margin: 25px auto;
+    padding: 12px 24px;
+    font-size: 16px;
+    border-radius: 8px;
+    text-align: center;
+  }
+  #restart {
+    background: #007bff;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  #restart:hover {
+    background: #0056b3;
+  }
+  #showAnswers {
+    background: #28a745;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  #showAnswers:hover {
+    background: #1e7e34;
+  }
+  #score {
+    background: #e9ecef;
+    color: #333;
+    border: 1px solid #ccc;
+    width: fit-content;
+  }
+  #message {
+    text-align: center;
+    font-size: 18px;
+    margin-top: 10px;
+  }
+
+  /* --- EFEITO SHAKE (TREMER) --- */
+  .shake {
+    /* Define o efeito de animação */
+    animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+    transform: translate3d(0, 0, 0);
+    /* Desativa a opacidade no Firefox */
+    backface-visibility: hidden;
+    perspective: 1000px;
+    border: 2px solid #dc3545 !important; /* Destaca a borda ao tremer */
+  }
+
+  @keyframes shake {
+    10%, 90% {
+      transform: translate3d(-1px, 0, 0);
+    }
+    20%, 80% {
+      transform: translate3d(+2px, 0, 0);
+    }
+    30%, 50%, 70% {
+      transform: translate3d(-4px, 0, 0);
+    }
+    40%, 60% {
+      transform: translate3d(+4px, 0, 0);
+    }
+  }
+  /* ------------------------------- */
+</style>
+</head>
+<body>
+
+<h1>Quiz da Coordenação: Teste seus conhecimentos sobre orações coordenadas</h1>
+
+<div id="quiz"></div>
+
+<div id="score" style="display:none;"></div>
+<div id="message" style="display:none;"></div>
+<button id="showAnswers" style="display:none;">📘 Ver Gabarito Completo</button>
+<button id="restart">🔄 Reiniciar Quiz</button>
+
+<script>
+// Armazenamos os dados originais em uma constante
+const originalQuestions = [
+  {
+    question: "1. Qual o tipo de oração coordenada na frase: 'Estudou muito, mas não passou na prova.'",
+    options: ["A) Aditiva", "B) Adversativa", "C) Alternativa", "D) Conclusiva"],
+    correct: "B) Adversativa", 
+    explanation: "A conjunção 'mas' indica uma oposição, contraste ou quebra de expectativa entre as duas orações. As coordenadas adversativas expressam ideias contrárias."
+  },
+  {
+    question: "2. Classifique a oração: 'Ele correu, e venceu a corrida.'",
+    options: ["A) Aditiva", "B) Adversativa", "C) Explicativa", "D) Alternativa"],
+    correct: "A) Aditiva",
+    explanation: "A conjunção 'e' é a principal conjunção aditiva, ligando ideias que se somam ou se adicionam. A segunda oração complementa a primeira com mais um fato."
+  },
+  {
+    question: "3. Qual a conjunção que indica oração coordenada explicativa?",
+    options: ["A) e", "B) mas", "C) porque", "D) ou"],
+    correct: "C) porque",
+    explanation: "A conjunção 'porque' (assim como pois antes do verbo e que) introduz uma explicação ou justificativa para o que foi dito na oração anterior. É uma oração coordenada explicativa."
+  },
+  {
+    question: "4. Identifique o tipo de coordenação: 'Ora chora, ora ri.'",
+    options: ["A) Alternativa", "B) Conclusiva", "C) Aditiva", "D) Explicativa"],
+    correct: "A) Alternativa",
+    explanation: "A dupla de conjunções 'ora... ora' (ou ou... ou, quer... quer) indica alternância de ações ou escolhas. Por isso, trata-se de uma oração coordenada alternativa."
+  },
+  {
+    question: "5. Qual a frase apresenta coordenação assindética?",
+    options: ["A) Estudou muito e passou na prova", "B) Ele chegou, falou e saiu", "C) Levantou-se, pegou o caderno, foi embora", "D) Queria sair, mas estava chovendo"],
+    correct: "C) Levantou-se, pegou o caderno, foi embora",
+    explanation: "As coordenadas assindéticas são aquelas ligadas apenas por vírgulas, sem o uso de conjunções (síndeto). Nas outras opções, há conjunções ('e', 'mas')."
+  },
+  {
+    question: "6. Complete a frase com a conjunção correta: 'Ele estava cansado, ___ continuou trabalhando.'",
+    options: ["A) mas", "B) e", "C) ou", "D) porque"],
+    correct: "A) mas",
+    explanation: "A conjunção 'mas' é necessária para estabelecer a oposição ou oposição de ideias: o cansaço normalmente levaria à parada, mas houve a continuação."
+  },
+  {
+    question: "7. Classifique a frase: 'Não estudou, portanto não passou no teste.'",
+    options: ["A) Aditiva", "B) Conclusiva", "C) Alternativa", "D) Adversativa"],
+    correct: "B) Conclusiva",
+    explanation: "A conjunção 'portanto' (assim como logo, por isso e assim) introduz a conclusão ou o resultado lógico do que foi dito na primeira oração. É uma coordenada conclusiva."
+  },
+  {
+    question: "8. Qual conjunção indica coordenação alternativa?",
+    options: ["A) e", "B) ora… ora", "C) mas", "D) portanto"],
+    correct: "B) ora… ora",
+    explanation: "A expressão 'ora... ora' (assim como ou... ou) é a marca das orações coordenadas alternativas, indicando uma escolha ou alternância entre duas ações ou estados."
+  },
+  {
+    question: "9. Identifique o tipo de oração: 'Ela correu, porém tropeçou.'",
+    options: ["A) Conclusiva", "B) Adversativa", "C) Aditiva", "D) Alternativa"],
+    correct: "B) Adversativa",
+    explanation: "A conjunção 'porém' é sinônimo de 'mas' e introduz uma ideia de contraste ou ressalva. Trata-se de uma oração coordenada adversativa."
+  },
+  {
+    question: "10. Qual frase é coordenada sindética aditiva?",
+    options: ["A) Ele estudou e passou na prova", "B) Estava atrasado, mas correu", "C) Ora canta, ora dança", "D) Não estudou, portanto falhou"],
+    correct: "A) Ele estudou e passou na prova",
+    explanation: "O 'e' é o principal conector aditivo, somando duas ideias. O termo 'sindética' significa que a oração é introduzida por uma conjunção (síndeto)."
+  }
+];
+
+let questions = []; // Array para as perguntas embaralhadas
+
+const quizDiv = document.getElementById("quiz");
+const scoreDiv = document.getElementById("score");
+const msgDiv = document.getElementById("message");
+const restartBtn = document.getElementById("restart");
+const showAnswersBtn = document.getElementById("showAnswers");
+
+let score = 0;
+let answered = 0;
+
+/**
+ * Função para embaralhar um array (Algoritmo Fisher-Yates).
+ */
+function shuffleArray(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+}
+
+/**
+ * Função para aplicar o efeito de tremer na caixa de pergunta.
+ */
+function shakeQuestion(element) {
+  element.classList.add('shake');
+  // Remove a classe 'shake' após a animação para permitir que trema novamente
+  setTimeout(() => {
+    element.classList.remove('shake');
+  }, 500); // 500ms é a duração da animação no CSS
+}
+
+
+function renderQuiz() {
+  quizDiv.innerHTML = "";
+  scoreDiv.style.display = "none";
+  msgDiv.style.display = "none";
+  showAnswersBtn.style.display = "none";
+  score = 0;
+  answered = 0;
+
+  // 1. Clonar e embaralhar as perguntas
+  questions = JSON.parse(JSON.stringify(originalQuestions)); // Clonar
+  shuffleArray(questions); // Embaralhar a ordem das perguntas
+
+  questions.forEach((q, qIndex) => {
+    const qDiv = document.createElement("div");
+    qDiv.className = "question";
+    // Atualiza o número da questão para refletir a nova ordem
+    qDiv.innerHTML = `<p><strong>${qIndex + 1}. ${q.question.substring(q.question.indexOf('.') + 2)}</strong></p>`;
+
+    // 2. Embaralhar as opções antes de renderizar
+    const optionsWithInfo = q.options.map(opt => ({
+      text: opt,
+      isCorrect: opt === q.correct
+    }));
+
+    shuffleArray(optionsWithInfo);
+
+    optionsWithInfo.forEach((optInfo) => {
+      const btn = document.createElement("div");
+      btn.className = "option";
+      btn.textContent = optInfo.text;
+      btn.onclick = () => {
+        // Impede cliques após a resposta ter sido dada
+        if (btn.classList.contains("correct") || btn.classList.contains("incorrect")) return;
+
+        // Desativa cliques em todas as opções da pergunta
+        const all = qDiv.querySelectorAll(".option");
+        all.forEach(o => o.style.pointerEvents = "none");
+
+        answered++;
+        if (optInfo.isCorrect) {
+          btn.classList.add("correct");
+          score++;
+        } else {
+          // --- Aplica o efeito SHAKE (Tremer) ---
+          btn.classList.add("incorrect");
+          shakeQuestion(qDiv);
+
+          // Mostra a explicação e a resposta correta
+          const exp = qDiv.querySelector(".explanation");
+          // Procura a opção correta embaralhada para exibir em destaque
+          const correctOptionText = optionsWithInfo.find(o => o.isCorrect).text;
+
+          exp.innerHTML = `❌ Resposta incorreta.<br>✅ Correta: ${correctOptionText}<br>${q.explanation}`;
+          exp.style.display = "block";
+        }
+
+        if (answered === questions.length) {
+          showScore();
+        }
+      };
+      qDiv.appendChild(btn);
+    });
+
+    const expDiv = document.createElement("div");
+    expDiv.className = "explanation";
+    qDiv.appendChild(expDiv);
+    quizDiv.appendChild(qDiv);
+  });
+}
+
+function showScore() {
+  scoreDiv.style.display = "block";
+  scoreDiv.textContent = `🎯 Você acertou ${score} de ${questions.length} questões!`;
+
+  msgDiv.style.display = "block";
+  if (score >= 9) {
+    msgDiv.textContent = "Excelente! Você domina o conteúdo!";
+  } else if (score >= 6) {
+    msgDiv.textContent = "👍 Bom trabalho! Mas ainda dá pra melhorar um pouco.";
+  } else {
+    msgDiv.textContent = "📘 Continue estudando! Reveja o conteúdo e tente novamente.";
+  }
+
+  showAnswersBtn.style.display = "block";
+  window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+}
+
+function showAllAnswers() {
+  const allQuestions = document.querySelectorAll(".question");
+  allQuestions.forEach((qDiv, index) => {
+    // Garantir que todas as opções estejam visíveis e sem interação
+    const opts = qDiv.querySelectorAll(".option");
+    opts.forEach(o => o.style.pointerEvents = "none");
+
+    const currentQuestionData = questions[index];
+    let correctOptionText = currentQuestionData.correct;
+
+    // Acha e destaca a resposta correta
+    const correctOptionElement = Array.from(opts).find(opt => opt.textContent === correctOptionText);
+
+    if (correctOptionElement) {
+        correctOptionElement.classList.add("correct");
+    }
+
+    // Mostra o gabarito
+    const exp = qDiv.querySelector(".explanation");
+    exp.innerHTML = `✅ Correta: ${correctOptionText}<br>${currentQuestionData.explanation}`;
+    exp.style.display = "block";
+  });
+}
+
+restartBtn.addEventListener("click", () => {
+  renderQuiz();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+showAnswersBtn.addEventListener("click", showAllAnswers);
+
+renderQuiz();
+</script>
+</body>
+</html>
